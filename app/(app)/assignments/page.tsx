@@ -156,7 +156,7 @@ export default async function AssignmentsPage({
                     <div className="min-w-0">
                       <h2 className="text-base font-semibold text-card-foreground">
                         <Link
-                          href={`/faults/${fault.id}`}
+                          href={`/assignments/${fault.id}`}
                           className="hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                         >
                           {fault.title}
@@ -195,7 +195,7 @@ export default async function AssignmentsPage({
                     <StatusChip status={fault.status} />
                   </span>
                   <Link
-                    href={`/faults/${fault.id}`}
+                    href={`/assignments/${fault.id}`}
                     aria-label={
                       isResolved
                         ? `View ${fault.title}`
