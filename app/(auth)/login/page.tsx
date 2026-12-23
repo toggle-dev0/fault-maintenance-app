@@ -104,7 +104,7 @@ export async function signupAction(formData: FormData) {
   }
 
   const supabase = await createClient()
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
     options: {
@@ -121,13 +121,28 @@ export async function signupAction(formData: FormData) {
       status: error.status,
     })
 
+    const message = error.message.toLowerCase()
+    const isDuplicateEmail =
+      error.code === "email_exists" ||
+      error.code === "user_already_exists" ||
+      (message.includes("already") && message.includes("registered"))
+
     return {
       error:
-        error.code === "weak_password"
+        isDuplicateEmail
+          ? "An account with this email already exists."
+          : error.code === "weak_password"
           ? "Choose a stronger password and try again."
           : error.code === "over_email_send_rate_limit"
             ? "Too many sign-up attempts. Wait a little and try again."
             : "Unable to create account. Please try again.",
+    }
+  }
+
+  if (!data.session) {
+    return {
+      message:
+        "Account created. Check your email to confirm your account before logging in.",
     }
   }
 
