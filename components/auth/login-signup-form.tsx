@@ -37,6 +37,7 @@ type SignupValues = z.infer<typeof signupSchema>
 type ServerResult = {
   fieldErrors?: Record<string, string>
   error?: string
+  message?: string
 }
 
 type LoginSignupFormProps = {
@@ -53,6 +54,7 @@ export function LoginSignupForm({ loginAction, signupAction }: LoginSignupFormPr
   const [mode, setMode] = useState<FormMode>("login")
   const [showPassword, setShowPassword] = useState(false)
   const [formError, setFormError] = useState("")
+  const [formMessage, setFormMessage] = useState("")
 
   const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
@@ -68,12 +70,14 @@ export function LoginSignupForm({ loginAction, signupAction }: LoginSignupFormPr
     setMode(nextMode)
     setShowPassword(false)
     setFormError("")
+    setFormMessage("")
     loginForm.clearErrors()
     signupForm.clearErrors()
   }
 
   const submitLogin = loginForm.handleSubmit(async (values) => {
     setFormError("")
+    setFormMessage("")
     const formData = new FormData()
     formData.set("email", values.email)
     formData.set("password", values.password)
@@ -96,6 +100,7 @@ export function LoginSignupForm({ loginAction, signupAction }: LoginSignupFormPr
 
   const submitSignup = signupForm.handleSubmit(async (values) => {
     setFormError("")
+    setFormMessage("")
     const formData = new FormData()
     formData.set("full_name", values.full_name)
     formData.set("email", values.email)
@@ -115,6 +120,10 @@ export function LoginSignupForm({ loginAction, signupAction }: LoginSignupFormPr
 
     if (result?.error) {
       setFormError(result.error)
+    }
+
+    if (result?.message) {
+      setFormMessage(result.message)
     }
   })
 
@@ -269,6 +278,11 @@ export function LoginSignupForm({ loginAction, signupAction }: LoginSignupFormPr
                   {formError ? (
                     <p role="alert" className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                       {formError}
+                    </p>
+                  ) : null}
+                  {formMessage ? (
+                    <p role="status" className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm text-foreground">
+                      {formMessage}
                     </p>
                   ) : null}
 
